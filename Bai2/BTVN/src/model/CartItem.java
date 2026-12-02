@@ -1,16 +1,14 @@
 package model;
-
 public class CartItem {
     private Product product;
     private int quantity;
 
     public CartItem(Product product, int quantity) {
-
-        if(product == null ){
-            throw new IllegalArgumentException("Gio hang trong !");
+        if (product == null) {
+            throw new IllegalArgumentException("Product khong duoc rong!");
         }
-        if(quantity <= 0){
-            throw new IllegalArgumentException("So luong phai > 0 !");
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("So luong phai > 0!");
         }
         this.product = product;
         this.quantity = quantity;
@@ -25,6 +23,9 @@ public class CartItem {
     }
 
     public void setQuantity(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("So luong phai > 0!");
+        }
         this.quantity = quantity;
     }
 

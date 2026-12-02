@@ -1,14 +1,14 @@
-package model;
 
-public class Book extends Product{
+package model;
+public class Book extends Product {
     private String author;
 
-    public Book(String id, String name, double price, int stock, String author){
-        super(id,name,price,stock);
-        if(author == null || author.trim().isEmpty()){
-            throw new IllegalArgumentException("Ten tac gia khong de trong !");
+    public Book(String id, String name, double price, int stock, String author) {
+        super(id, name, price, stock);
+        if (author == null || author.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ten tac gia khong de trong!");
         }
-        this.author=author;
+        this.author = author;
     }
 
     public String getAuthor() {
@@ -17,6 +17,11 @@ public class Book extends Product{
 
     @Override
     public String getDescription() {
-        return getName() + " - tac gia : " + author;
+        return getName() + " - tac gia: " + author;
+    }
+
+    @Override
+    public boolean isExpensive() {
+        return getPrice() > 20000;
     }
 }
