@@ -11,6 +11,9 @@ public class OrderServiceImpl implements OrderService {
     public OrderServiceImpl(Scanner sc) {
         this.sc = sc;
     }
+    public List<Order> getOrders() {
+        return orders;
+    }
 
     @Override
     public void addOrder(Order order) {

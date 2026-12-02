@@ -1,6 +1,5 @@
 package model;
 
-
 import java.util.List;
 import java.util.ArrayList;
 
@@ -20,7 +19,8 @@ public class ProductServiceImpl implements ProductService {
                 return p;
             }
         }
-        return null;
+
+        throw new RuntimeException("Khong tim thay san pham!");
     }
 
     @Override
@@ -35,4 +35,3 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 }
-

@@ -1,5 +1,7 @@
+
 import model.*;
 import java.util.Scanner;
+import java.io.IOException;
 
 public class HitShop {
     static Scanner sc = new Scanner(System.in);
@@ -8,7 +10,7 @@ public class HitShop {
     static OrderService orderService = new OrderServiceImpl(sc);
 
     public static void main(String[] args) {
-        int chon;
+        int chon = -1;
 
         do {
             System.out.println("\n===== HITSHOP - QUAN LY DON HANG =====");
@@ -18,40 +20,91 @@ public class HitShop {
             System.out.println("4. Xoa don hang theo ID");
             System.out.println("5. Kiem tra san pham co dat khong");
             System.out.println("6. Thanh toan don hang");
+            System.out.println("7. Luu danh sach don hang ra file");
+            System.out.println("8. Doc danh sach don hang tu file");
             System.out.println("0. Thoat");
             System.out.print("Nhap lua chon: ");
 
-            chon = Integer.parseInt(sc.nextLine());
+            try {
+                chon = Integer.parseInt(sc.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Lua chon phai la so nguyen.");
+                continue;
+            }
 
             switch (chon) {
                 case 1:
-                    themDonHang();
+                    try {
+                        themDonHang();
+                    } catch (RuntimeException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
+
                 case 2:
                     orderService.printOrders();
                     break;
+
                 case 3:
                     System.out.print("Nhap ID don hang can sua: ");
                     String idSua = sc.nextLine();
-                    orderService.updateOrder(idSua);
+
+                    try {
+                        orderService.updateOrder(idSua);
+                    } catch (RuntimeException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
+
                 case 4:
                     System.out.print("Nhap ID don hang can xoa: ");
                     String idXoa = sc.nextLine();
-                    orderService.deleteOrder(idXoa);
+
+                    try {
+                        orderService.deleteOrder(idXoa);
+                    } catch (RuntimeException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
+
                 case 5:
                     kiemTraSanPham();
                     break;
+
                 case 6:
-                    thanhToan();
+                    try {
+                        thanhToan();
+                    } catch (RuntimeException e) {
+                        System.out.println(e.getMessage());
+                    }
                     break;
+
+                case 7:
+                    try {
+                        OrderFileStore.ghiFile(
+                                ((OrderServiceImpl) orderService).getOrders()
+                        );
+                    } catch (IOException e) {
+                        System.out.println("Khong the ghi file.");
+                    }
+                    break;
+
+                case 8:
+                    try {
+                        OrderFileStore.docFile();
+                    } catch (IOException e) {
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
                 case 0:
                     System.out.println("Cam on ban da su dung HITSHOP!");
                     break;
+
                 default:
                     System.out.println("Lua chon khong hop le!");
             }
+
         } while (chon != 0);
     }
 
@@ -74,6 +127,10 @@ public class HitShop {
 
         System.out.print("Nhap so loai san pham: ");
         int n = Integer.parseInt(sc.nextLine());
+
+        if (n <= 0) {
+            throw new IllegalArgumentException("So loai san pham phai lon hon 0!");
+        }
 
         for (int i = 0; i < n; i++) {
             System.out.println("\n--- SAN PHAM THU " + (i + 1) + " ---");
@@ -111,9 +168,7 @@ public class HitShop {
 
                 product = new Cake(id, ten, gia, tonKho, brand);
             } else {
-                System.out.println("Loai san pham khong hop le!");
-                i--;
-                continue;
+                throw new IllegalArgumentException("Loai san pham khong hop le!");
             }
 
             System.out.print("Nhap so luong mua: ");
@@ -134,11 +189,9 @@ public class HitShop {
         System.out.print("Nhap ID san pham: ");
         String id = sc.nextLine();
 
-        Product product = productService.findById(id);
+        try {
+            Product product = productService.findById(id);
 
-        if (product == null) {
-            System.out.println("Khong tim thay san pham!");
-        } else {
             System.out.println(product.getDescription());
 
             if (product.isExpensive()) {
@@ -146,6 +199,9 @@ public class HitShop {
             } else {
                 System.out.println("Day khong phai san pham dat!");
             }
+
+        } catch (RuntimeException e) {
+            System.out.println(e.getMessage());
         }
     }
 
@@ -166,11 +222,9 @@ public class HitShop {
         } else if (chon == 2) {
             paymentService = new BankPaymentService();
         } else {
-            System.out.println("Hinh thuc thanh toan khong hop le!");
-            return;
+            throw new IllegalArgumentException("Hinh thuc thanh toan khong hop le!");
         }
 
         paymentService.pay(orderId);
     }
 }
-
